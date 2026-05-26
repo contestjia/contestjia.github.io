@@ -231,13 +231,16 @@
     textarea {
       width: 100%;
       resize: vertical;
+      overflow: hidden;
       border: 1px solid #3578e5;
       border-radius: 6px;
       background: var(--textarea-bg);
       color: #333;
       padding: 8px 10px;
       font: 18px/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      white-space: pre;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     textarea:focus {
@@ -1000,9 +1003,16 @@
         return `
           <label class="value-row">
             <span>${escapeHtml(label)}:</span>
-            <textarea readonly rows="${getRows(value)}">${escapeHtml(value)}</textarea>
+            <textarea readonly wrap="soft" rows="${getRows(value)}">${escapeHtml(value)}</textarea>
           </label>
         `;
+      }
+
+      function autoResizeTextareas() {
+        document.querySelectorAll('#result textarea').forEach((textarea) => {
+          textarea.style.height = 'auto';
+          textarea.style.height = `${textarea.scrollHeight + 2}px`;
+        });
       }
 
       function buildResultHtml(parsed, results, options) {
@@ -1223,6 +1233,7 @@
           }
 
           result.innerHTML = buildResultHtml(parsed, results, opts);
+          autoResizeTextareas();
           updateUrl();
         } catch (err) {
           result.innerHTML = `<div class="error">${escapeHtml(err?.message || String(err))}</div>`;
